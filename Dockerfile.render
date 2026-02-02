@@ -1,0 +1,61 @@
+# Dockerfile for Render.com
+FROM php:8.2-apache
+
+# Install dependencies
+RUN apt-get update && apt-get install -y \
+    git \
+    unzip \
+    libzip-dev \
+    libonig-dev \
+    libxml2-dev \
+    wget \
+    build-essential \
+    && docker-php-ext-install zip mbstring xml
+
+# Install Composer
+COPY --from=composer:latest /usr/bin/composer /usr/bin/composer
+
+# Enable Apache mod_rewrite
+RUN a2enmod rewrite
+
+# Set working directory
+WORKDIR /app
+
+# Copy application code
+COPY api/ .
+
+# Download and build Swiss Ephemeris from source
+RUN cd /tmp && \
+    wget -q https://www.astro.com/swisseph/sweph-2.10.03.tar.gz && \
+    tar -xzf sweph-2.10.03.tar.gz && \
+    cd sweph-2.10.03/src && \
+    make -f Makefile && \
+    cp swetest /app/swetest/src/swetest && \
+    chmod +x /app/swetest/src/swetest && \
+    mkdir -p /app/swetest/ephe && \
+    cp -r ../*.se1 /app/swetest/ephe/ 2>/dev/null || true && \
+    rm -rf /tmp/sweph-2.10.03*
+
+# Install PHP dependencies
+RUN composer install --no-dev --optimize-autoloader --no-interaction --ignore-platform-reqs --no-scripts
+
+# Create var directory
+RUN mkdir -p var/cache var/log && chmod -R 777 var
+
+# Update Apache config for Render
+RUN sed -i 's!/var/www/html!/app/public!g' /etc/apache2/sites-available/000-default.conf && \
+    echo '<Directory /app/public>\n    AllowOverride All\n    Require all granted\n</Directory>' > /etc/apache2/conf-available/app.conf && \
+    a2enconf app
+
+# Set environment
+ENV APP_ENV=prod
+ENV APP_DEBUG=0
+ENV SWETEST_PATH=/app/swetest/src
+
+# Render uses PORT env var
+ENV PORT=10000
+RUN sed -i 's/80/10000/g' /etc/apache2/sites-available/000-default.conf /etc/apache2/ports.conf
+
+EXPOSE 10000
+
+CMD ["apache2-foreground"]

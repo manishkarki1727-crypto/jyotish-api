@@ -6,4 +6,4 @@
  */
 
 // Use PHP 7.4 null coalescing assignment operator for environment variables
-define('SWETEST_PATH', $_ENV['SWETEST_PATH'] ?? '/var/www/api/swetest/src');
+define('SWETEST_PATH', $_ENV['SWETEST_PATH'] ?? 'C:\\Users\\manis\\jyotish-api\\api\\swetest\\win\\swetest.exe');

@@ -1,0 +1,8 @@
+# Ignore files not needed in container
+.git
+.gitignore
+*.md
+node_modules
+
+# Don't ignore API files
+!api/***

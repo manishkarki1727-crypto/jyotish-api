@@ -1,0 +1,14 @@
+# Render.com configuration for jyotish-api
+services:
+  - type: web
+    name: jyotish-api
+    runtime: docker
+    plan: free
+    dockerfilePath: ./Dockerfile.render
+    envVars:
+      - key: APP_ENV
+        value: prod
+      - key: APP_DEBUG
+        value: "0"
+      - key: SWETEST_PATH
+        value: /app/swetest/src

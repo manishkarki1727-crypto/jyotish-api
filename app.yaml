@@ -1,0 +1,23 @@
+# App Engine Flex configuration for PHP
+runtime: php
+env: flex
+
+runtime_config:
+  document_root: public
+  operating_system: ubuntu22
+  runtime_version: "8.2"
+
+# Environment variables
+env_variables:
+  APP_ENV: prod
+  APP_DEBUG: "false"
+  SWETEST_PATH: "/workspace/swetest/src"
+
+# Manual scaling (free tier friendly)
+manual_scaling:
+  instances: 1
+
+resources:
+  cpu: 1
+  memory_gb: 1
+  disk_size_gb: 10

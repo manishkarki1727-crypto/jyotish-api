@@ -254,7 +254,12 @@ class Lib
         // $tz = $this->getNearestTimezone($latitude, $longitude);
 
         # format datetime for DateTime Object
-        $datetime = sprintf("%s-%s-%s %s:%s:%s%s", $year, $month, $day, $hour, $min, $sec, $time_zone);
+        # Fix: ensure timezone has proper format (+05:45 or -05:45)
+        $time_zone = trim($time_zone);
+        if (!preg_match('/^[+-]/', $time_zone)) {
+            $time_zone = '+' . $time_zone;
+        }
+        $datetime = sprintf("%04d-%02d-%02d %02d:%02d:%02d %s", $year, $month, $day, $hour, $min, $sec, $time_zone);
         $date = new DateTime($datetime);
 
         # perform DST offest
